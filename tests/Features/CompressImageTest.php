@@ -1,7 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Schema;
-use Vendor\EloquentTraits\Tests\Models\CompressImageModel;
+use EloquentTraits\Tests\Models\CompressImageModel;
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
 use Intervention\Image\ImageManager;

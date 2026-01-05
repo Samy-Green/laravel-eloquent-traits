@@ -1,9 +1,9 @@
 <?php
 
-namespace Vendor\EloquentTraits\Tests\Models;
+namespace EloquentTraits\Tests\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Vendor\EloquentTraits\Traits\UseUuid;
+use EloquentTraits\Traits\UseUuid;
 
 /**
  * Modèle Eloquent de test.

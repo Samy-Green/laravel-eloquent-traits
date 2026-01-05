@@ -1,5 +1,5 @@
 {
-  "name": "vendor/laravel-eloquent-traits",
+  "name": "bouleluciole/laravel-eloquent-traits",
   "description": "Reusable Eloquent traits for UUID, ULID, Slugs and more",
   "type": "library",
   "license": "MIT",
@@ -11,12 +11,12 @@
   ],
   "autoload": {
     "psr-4": {
-      "Vendor\\EloquentTraits\\": "src/"
+      "EloquentTraits\\": "src/"
     }
   },
   "autoload-dev": {
     "psr-4": {
-      "Vendor\\EloquentTraits\\Tests\\": "tests/"
+      "EloquentTraits\\Tests\\": "tests/"
     }
   },
   "require": {
@@ -34,7 +34,7 @@
   "extra": {
     "laravel": {
       "providers": [
-        "Vendor\\EloquentTraits\\EloquentTraitsServiceProvider"
+        "EloquentTraits\\EloquentTraitsServiceProvider"
       ]
     }
   },

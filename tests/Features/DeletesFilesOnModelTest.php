@@ -3,8 +3,8 @@
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Facades\Storage;
-use Vendor\EloquentTraits\Tests\Models\DocumentModel;
-use Vendor\EloquentTraits\Tests\Models\DocumentSDModel;
+use EloquentTraits\Tests\Models\DocumentModel;
+use EloquentTraits\Tests\Models\DocumentSDModel;
 
 /*
 |--------------------------------------------------------------------------

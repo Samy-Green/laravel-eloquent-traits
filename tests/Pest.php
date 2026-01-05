@@ -1,6 +1,6 @@
 <?php
 
-use Vendor\EloquentTraits\Tests\TestCase;
+use EloquentTraits\Tests\TestCase;
 use Illuminate\Support\Facades\Storage;
 use PHPUnit\Framework\ExpectationFailedException;
 

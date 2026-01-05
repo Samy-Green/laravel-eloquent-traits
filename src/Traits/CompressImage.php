@@ -1,6 +1,6 @@
 <?php
 
-namespace Vendor\EloquentTraits\Traits;
+namespace EloquentTraits\Traits;
 
 use Illuminate\Support\Facades\Storage;
 use Intervention\Image\Laravel\Facades\Image;
@@ -62,10 +62,10 @@ trait CompressImage
 
       $content = $storage->get($path);
       if (!$content) {
-          Log::error("Fichier introuvable sur le disque fake : " . $path);
-          return;
+        Log::error("Fichier introuvable sur le disque fake : " . $path);
+        return;
       }
-      
+
       $sizeKb = strlen($content) / 1024;
 
 
@@ -74,7 +74,7 @@ trait CompressImage
 
       $image = Image::read($content);
       $quality = 85;
-      
+
       // return $quality;
 
       do {

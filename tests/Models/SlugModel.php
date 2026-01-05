@@ -1,9 +1,9 @@
 <?php
 
-namespace Vendor\EloquentTraits\Tests\Models;
+namespace EloquentTraits\Tests\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Vendor\EloquentTraits\Traits\GeneratesSlug;
+use EloquentTraits\Traits\GeneratesSlug;
 
 /**
  * Modèle Eloquent de test pour le trait GenerateSlug.

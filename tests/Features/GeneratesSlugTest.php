@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Vendor\EloquentTraits\Tests\Models\SlugModel;
+use EloquentTraits\Tests\Models\SlugModel;
 
 /*
 |--------------------------------------------------------------------------

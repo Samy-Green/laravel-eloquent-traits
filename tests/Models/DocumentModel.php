@@ -1,10 +1,10 @@
 <?php
 
-namespace Vendor\EloquentTraits\Tests\Models;
+namespace EloquentTraits\Tests\Models;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Vendor\EloquentTraits\Traits\DeletesFilesOnModel;
+use EloquentTraits\Traits\DeletesFilesOnModel;
 
 class DocumentModel extends Model
 {

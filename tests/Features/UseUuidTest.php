@@ -2,7 +2,7 @@
 
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
-use Vendor\EloquentTraits\Tests\Models\UuidModel;
+use EloquentTraits\Tests\Models\UuidModel;
 
 /**
  * Tests du trait UseUuid.

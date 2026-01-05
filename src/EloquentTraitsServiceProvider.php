@@ -1,6 +1,6 @@
 <?php
 
-namespace Vendor\EloquentTraits;
+namespace EloquentTraits;
 
 use Illuminate\Support\ServiceProvider;
 

@@ -1,9 +1,9 @@
 <?php
 
-namespace Vendor\EloquentTraits\Tests\Models;
+namespace EloquentTraits\Tests\Models;
 
 use Illuminate\Database\Eloquent\Model;
-use Vendor\EloquentTraits\Traits\CompressImage;
+use EloquentTraits\Traits\CompressImage;
 
 class CompressImageModel extends Model
 {

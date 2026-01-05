@@ -1,10 +1,10 @@
 <?php
 
-namespace Vendor\EloquentTraits\Tests;
+namespace EloquentTraits\Tests;
 
 use Intervention\Image\Laravel\ServiceProvider;
 use Orchestra\Testbench\TestCase as Orchestra;
-use Vendor\EloquentTraits\EloquentTraitsServiceProvider;
+use EloquentTraits\EloquentTraitsServiceProvider;
 
 /**
  * Classe de base pour les tests du package.

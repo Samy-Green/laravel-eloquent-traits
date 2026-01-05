@@ -1,6 +1,6 @@
 <?php
 
-namespace Vendor\EloquentTraits\Traits;
+namespace EloquentTraits\Traits;
 
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
