@@ -15,12 +15,12 @@ trait GeneratesThumbnail
   /**
    * Boot du trait : génère le thumbnail automatiquement au 'saved'.
    */
-  protected static function bootGeneratesThumbnail()
-  {
-    static::saved(function ($model) {
-      $model->generateThumbnail();
-    });
-  }
+  // protected static function bootGeneratesThumbnail()
+  // {
+  //   static::saved(function ($model) {
+  //     $model->generateThumbnail();
+  //   });
+  // }
 
   /**
    * @param bool $force Utile pour forcer la compression même si Eloquent ne détecte pas de changement (ex: tests)
