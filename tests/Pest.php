@@ -2,46 +2,45 @@
 
 use EloquentTraits\Tests\TestCase;
 use Illuminate\Support\Facades\Storage;
-use PHPUnit\Framework\ExpectationFailedException;
-
-/*
-|--------------------------------------------------------------------------
-| Test Case
-|--------------------------------------------------------------------------
-|
-| Pour un package Laravel, Pest doit être lié à une classe TestCase
-| basée sur Orchestra\Testbench\TestCase.
-|
-| Cela permet de charger une application Laravel minimale,
-| sans dépendre d'une vraie application Laravel.
-|
-*/
+use Intervention\Image\ImageManager;
 
 uses(TestCase::class)->in(__DIR__);
 
 /*
 |--------------------------------------------------------------------------
-| Expectations
+| Fonctions utilitaires des tests
 |--------------------------------------------------------------------------
-|
-| Etendre l'API d'expectation de Pest si nécessaire.
-| Exemple ci-dessous purement démonstratif.
-|
 */
 
-expect()->extend('toBeOne', function () {
-  return $this->toBe(1);
-});
+/**
+ * Contenu binaire d'une image bruitée (donc peu compressible) au format voulu.
+ */
+function fakeImageContent(int $width = 1000, int $height = 1000, string $format = 'jpg'): string
+{
+    $gd = imagecreatetruecolor($width, $height);
+    mt_srand(42);
 
+    for ($x = 0; $x < $width; $x += 2) {
+        for ($y = 0; $y < $height; $y += 2) {
+            imagefilledrectangle($gd, $x, $y, $x + 1, $y + 1, mt_rand(0, 0xFFFFFF));
+        }
+    }
 
-/*
-|--------------------------------------------------------------------------
-| Helper Functions
-|--------------------------------------------------------------------------
-|
-| Fonctions globales pour les tests,
-| utiles pour factoriser du code répétitif.
-|
-| À utiliser avec parcimonie.
-|
-*/
+    $image = ImageManager::gd()->read($gd);
+
+    return (string) match ($format) {
+        'png' => $image->toPng(),
+        'webp' => $image->toWebp(100),
+        default => $image->toJpeg(100),
+    };
+}
+
+/**
+ * Stocke une image factice sur un disque.
+ */
+function fakeImage(string $disk, string $path, int $width = 1000, int $height = 1000): void
+{
+    Storage::disk($disk)->put($path, fakeImageContent($width, $height, pathinfo($path, PATHINFO_EXTENSION)));
+}
+
+require_once __DIR__.'/Support/schema.php';

@@ -2,15 +2,17 @@
 
 namespace EloquentTraits\Tests\Models;
 
+use EloquentTraits\Traits\DeletesFilesOnModel;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use EloquentTraits\Traits\DeletesFilesOnModel;
 
 class DocumentSDModel extends Model
 {
-  use DeletesFilesOnModel, SoftDeletes;
+    use DeletesFilesOnModel, SoftDeletes;
 
-  protected $table = 'document_models';
+    protected $table = 'document_models';
 
-  protected $guarded = []; // pour simplifier les assignations de tests
+    protected $guarded = [];
+
+    protected array $fileFields = ['pdf', 'image'];
 }

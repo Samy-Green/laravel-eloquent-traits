@@ -2,130 +2,222 @@
 
 namespace EloquentTraits\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+/**
+ * Génère un slug unique à partir d'un ou plusieurs champs du modèle.
+ *
+ * Propriétés optionnelles du modèle :
+ * - string|array $slugSourceField   Champ(s) source (défaut : 'name').
+ * - string       $slugColumn        Colonne du slug (défaut : 'slug').
+ * - string       $slugSeparator     Séparateur (défaut : '-').
+ * - int|null     $slugMaxLength     Longueur maximale (défaut : null).
+ * - bool         $slugRegenerateOnUpdate  Régénère quand la source change (défaut : true).
+ * - array        $slugUniqueScopes  Colonnes délimitant l'unicité (ex. ['user_id']).
+ *
+ * Les propriétés ne sont PAS déclarées dans le trait : le modèle peut donc
+ * les redéfinir librement sans conflit de composition PHP.
+ */
 trait GeneratesSlug
 {
-  /**
-   * Le nom du champ source utilisé pour générer le slug.
-   * Les modèles peuvent le surcharger: protected string $slugSourceField = 'title';
-   * * @var string
-   */
-  protected string $slugSourceField = 'name';
+    public static function bootGeneratesSlug(): void
+    {
+        static::creating(function (Model $model): void {
+            $model->generateSlugIfMissing();
+        });
 
-  /**
-   * Le nom de la colonne du modèle où le slug est stocké.
-   * Les modèles peuvent le surcharger: protected string $slugColumn = 'custom_slug';
-   * * @var string
-   */
-  protected string $slugColumn = 'slug';
+        static::updating(function (Model $model): void {
+            $column = $model->getSlugColumn();
 
+            // Slug vidé : on le régénère systématiquement.
+            if (blank($model->getAttribute($column))) {
+                $model->generateSlug();
 
-  /**
-   * Hook de boot du trait.
-   * Doit être préfixé par 'boot' et le nom du trait (PascalCase).
-   *
-   * @return void
-   */
-  protected static function bootGeneratesSlug()
-  {
-    // On écoute l'événement 'creating' pour la génération initiale du slug
-    // et l'événement 'updating' pour mettre à jour si le champ source change.
-    static::creating(function ($model) {
-      $model->generateSlugIfMissing();
-    });
+                return;
+            }
 
-    static::updating(function ($model) {
-      $sourceField = $model->getSlugSourceField();
-      $slugColumn = $model->getSlugColumn();
-
-      // Générer le slug si :
-      // 1 Le slug est vide
-      // 2 OU le champ source a changé mais l'utilisateur n'a pas défini de slug manuellement
-
-      if (empty($model->{$slugColumn}) || ($model->isDirty($sourceField) && !$model->isDirty($slugColumn))) {
-        $model->generateSlug();
-      }
-    });
-  }
-
-  /**
-   * Définit le slug du modèle si la colonne 'slug' est vide ou si le champ source a changé.
-   * * @return void
-   */
-  protected function generateSlugIfMissing(): void
-  {
-    $slugColumn = $this->getSlugColumn();
-
-    // Si le slug est déjà défini, ne rien faire
-    if (!empty($this->{$slugColumn})) {
-      return;
+            // Source modifiée sans que le slug ait été fixé à la main.
+            if ($model->shouldRegenerateSlugOnUpdate()
+                && $model->isDirty($model->getSlugSourceFields())
+                && ! $model->isDirty($column)) {
+                $model->generateSlug();
+            }
+        });
     }
 
-    $this->generateSlug();
-  }
-
-  protected function generateSlug(): void
-  {
-    $sourceField = $this->getSlugSourceField();
-    $slugColumn = $this->getSlugColumn();
-
-    // Si le champ source est vide, ne rien faire
-    if (empty($this->{$sourceField})) {
-      return;
+    /**
+     * Génère le slug uniquement s'il est vide.
+     */
+    public function generateSlugIfMissing(): void
+    {
+        if (blank($this->getAttribute($this->getSlugColumn()))) {
+            $this->generateSlug();
+        }
     }
 
-    $this->{$slugColumn} = $this->generateUniqueSlug(
-      $this->{$sourceField},
-      $slugColumn
-    );
-  }
+    /**
+     * (Re)génère le slug depuis le(s) champ(s) source.
+     */
+    public function generateSlug(): void
+    {
+        $source = $this->getSlugSourceValue();
 
-  /**
-   * Génère un slug unique basé sur une chaîne de caractères.
-   *
-   * @param string $name
-   * @param string $column
-   * @return string
-   */
-  public function generateUniqueSlug(string $name, string $column = 'slug'): string
-  {
-    $slug = Str::slug($name ?? "slug");
-    $original = $slug;
+        if ($source === '') {
+            return;
+        }
 
-    $i = 2;
-
-    // Vérifie l'existence du slug dans la table courante
-    while (
-      static::where($column, $slug)
-      // Exclut le modèle courant lors de la mise à jour
-      ->when($this->exists, fn($q) => $q->where($this->getKeyName(), '!=', $this->getKey()))
-      ->exists()
-    ) {
-      $slug = $original . '-' . $i;
-      $i++;
+        $this->setAttribute($this->getSlugColumn(), $this->generateUniqueSlug($source, $this->getSlugColumn()));
     }
 
-    return $slug;
-  }
+    /**
+     * Génère un slug unique (dans la table, corbeille comprise) pour une chaîne.
+     */
+    public function generateUniqueSlug(string $value, ?string $column = null): string
+    {
+        $column ??= $this->getSlugColumn();
+        $separator = $this->getSlugSeparator();
+        $maxLength = $this->getSlugMaxLength();
 
-  /**
-   * Récupère le champ du modèle utilisé pour la génération du slug.
-   *
-   * @return string
-   */
-  protected function getSlugSourceField(): string
-  {
-    return property_exists($this, 'slugSourceField') ? $this->slugSourceField : 'name';
-  }
+        $base = Str::slug($value, $separator);
 
-  /**
-   * Récupère la colonne de la base de données où le slug est stocké.
-   *
-   * @return string
-   */
-  protected function getSlugColumn(): string
-  {
-    return property_exists($this, 'slugColumn') ? $this->slugColumn : 'slug';
-  }
+        // Chaîne non translittérable (ex. idéogrammes) : repli sur un identifiant aléatoire.
+        if ($base === '') {
+            $base = Str::lower(Str::random(8));
+        }
+
+        if ($maxLength !== null) {
+            $base = rtrim(Str::substr($base, 0, $maxLength), $separator);
+        }
+
+        // Une seule requête : on récupère tous les slugs déjà pris de la forme base / base-N.
+        $taken = $this->newSlugUniquenessQuery($column)
+            ->where(function ($query) use ($column, $base, $separator): void {
+                $query->where($column, $base)->orWhere($column, 'like', $base.$separator.'%');
+            })
+            ->pluck($column)
+            ->flip();
+
+        if (! $taken->has($base)) {
+            return $base;
+        }
+
+        for ($i = 2; ; $i++) {
+            $suffix = $separator.$i;
+            $candidate = $maxLength !== null
+                ? rtrim(Str::substr($base, 0, $maxLength - strlen($suffix)), $separator).$suffix
+                : $base.$suffix;
+
+            if (! $taken->has($candidate) && ! $this->slugExists($candidate, $column)) {
+                return $candidate;
+            }
+        }
+    }
+
+    /**
+     * Requête de vérification d'unicité : sans portées globales (donc corbeille
+     * incluse), hors modèle courant, restreinte aux colonnes de portée.
+     */
+    protected function newSlugUniquenessQuery(string $column)
+    {
+        $query = $this->newQueryWithoutScopes();
+
+        if ($this->exists) {
+            $query->whereKeyNot($this->getKey());
+        }
+
+        foreach ($this->getSlugUniqueScopes() as $scopeColumn) {
+            $query->where($scopeColumn, $this->getAttribute($scopeColumn));
+        }
+
+        return $query;
+    }
+
+    protected function slugExists(string $slug, string $column): bool
+    {
+        return $this->newSlugUniquenessQuery($column)->where($column, $slug)->exists();
+    }
+
+    /**
+     * Concatène les valeurs des champs source.
+     */
+    protected function getSlugSourceValue(): string
+    {
+        return trim(collect($this->getSlugSourceFields())
+            ->map(fn (string $field) => (string) $this->getAttribute($field))
+            ->filter(fn (string $value) => trim($value) !== '')
+            ->implode(' '));
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getSlugSourceFields(): array
+    {
+        return (array) (property_exists($this, 'slugSourceField') ? $this->slugSourceField : 'name');
+    }
+
+    /**
+     * Rétrocompatibilité (0.x) : premier champ source.
+     */
+    public function getSlugSourceField(): string
+    {
+        return $this->getSlugSourceFields()[0];
+    }
+
+    public function getSlugColumn(): string
+    {
+        return property_exists($this, 'slugColumn') ? $this->slugColumn : 'slug';
+    }
+
+    public function getSlugSeparator(): string
+    {
+        return property_exists($this, 'slugSeparator') ? $this->slugSeparator : '-';
+    }
+
+    public function getSlugMaxLength(): ?int
+    {
+        return property_exists($this, 'slugMaxLength') ? $this->slugMaxLength : null;
+    }
+
+    public function shouldRegenerateSlugOnUpdate(): bool
+    {
+        return property_exists($this, 'slugRegenerateOnUpdate') ? (bool) $this->slugRegenerateOnUpdate : true;
+    }
+
+    /**
+     * @return array<int, string>
+     */
+    public function getSlugUniqueScopes(): array
+    {
+        return property_exists($this, 'slugUniqueScopes') ? (array) $this->slugUniqueScopes : [];
+    }
+
+    /**
+     * Portée : recherche par slug.
+     */
+    public function scopeWhereSlug($query, string $slug)
+    {
+        return $query->where($this->getSlugColumn(), $slug);
+    }
+
+    /**
+     * Retrouve un modèle par son slug.
+     */
+    public static function findBySlug(string $slug): ?static
+    {
+        $instance = new static;
+
+        return static::query()->where($instance->getSlugColumn(), $slug)->first();
+    }
+
+    /**
+     * Retrouve un modèle par son slug ou lève ModelNotFoundException.
+     */
+    public static function findBySlugOrFail(string $slug): static
+    {
+        $instance = new static;
+
+        return static::query()->where($instance->getSlugColumn(), $slug)->firstOrFail();
+    }
 }

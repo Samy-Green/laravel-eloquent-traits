@@ -2,37 +2,34 @@
 
 namespace EloquentTraits\Tests\Models;
 
-use Illuminate\Database\Eloquent\Model;
 use EloquentTraits\Traits\GeneratesThumbnail;
+use Illuminate\Database\Eloquent\Model;
 
 class ThumbnailModel extends Model
 {
-  use GeneratesThumbnail;
+    use GeneratesThumbnail;
 
-  protected $table = 'thumbnail_models';
+    protected $table = 'thumbnail_models';
 
-  protected $fillable = ['photo_path', 'thumbnail', 'avatar', 'avatar_thumb'];
+    protected $guarded = [];
 
-  // On définit une config spécifique pour tester la flexibilité
-  public function getThumbnailConfig(): array
-  {
-    return [
-      [
-        'source' => 'photo_path',
-        'target' => 'thumbnail',
-        'width'  => 200,
-        'height' => 150,
-        'disk'   => 'public',
-        'prefix' => 'thumbnails/'
-      ],
-      [
-        'source' => 'avatar',
-        'target' => 'avatar_thumb',
-        'width'  => 50,
-        'height' => 50,
-        'disk'   => 'local',
-        'prefix' => 'avatars/thumbs/'
-      ]
+    protected array $thumbnailConfig = [
+        [
+            'source' => 'photo_path',
+            'target' => 'thumbnail',
+            'width' => 200,
+            'height' => 150,
+            'disk' => 'public',
+            'prefix' => 'thumbnails/',
+        ],
+        [
+            'source' => 'avatar',
+            'target' => 'avatar_thumb',
+            'width' => 50,
+            'height' => 50,
+            'fit' => 'contain',
+            'disk' => 'local',
+            'prefix' => 'avatars/thumbs/',
+        ],
     ];
-  }
 }

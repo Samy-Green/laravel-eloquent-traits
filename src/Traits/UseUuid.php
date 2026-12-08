@@ -2,30 +2,57 @@
 
 namespace EloquentTraits\Traits;
 
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Str;
 
+/**
+ * Clé primaire UUID générée automatiquement.
+ *
+ * Propriétés optionnelles du modèle :
+ * - string $uuidVersion  'v4' (défaut), 'v7' ou 'ordered' (triable dans le temps).
+ * - bool   $generateUuidOnInstantiation  Génère l'UUID dès l'instanciation (défaut : true).
+ */
 trait UseUuid
 {
     /**
-     * Initialise le trait au moment de la construction du modèle.
-     * Le nom de la méthode doit être initialize + NomDuTrait (en CamelCase).
-     *
-     * @return void
+     * Génère l'UUID dès la construction pour qu'il soit disponible avant
+     * l'enregistrement (ex. pour nommer des fichiers).
      */
-    protected function initializeUseUuid(): void
+    public function initializeUseUuid(): void
     {
-        if (! $this->getKey()) {
-            $this->attributes[$this->getKeyName()] = (string) Str::uuid();
+        if ($this->shouldGenerateUuidOnInstantiation() && blank($this->getKey())) {
+            $this->attributes[$this->getKeyName()] = $this->newUniqueUuid();
         }
     }
 
-    protected static function bootUseUuid(): void
+    public static function bootUseUuid(): void
     {
-        static::creating(function ($model) {
-            if (empty($model->{$model->getKeyName()})) {
-                $model->{$model->getKeyName()} = (string) Str::uuid();
+        static::creating(function (Model $model): void {
+            if (blank($model->getKey())) {
+                $model->setAttribute($model->getKeyName(), $model->newUniqueUuid());
             }
         });
+    }
+
+    /**
+     * Produit un nouvel UUID selon la version configurée.
+     */
+    public function newUniqueUuid(): string
+    {
+        $version = property_exists($this, 'uuidVersion') ? strtolower((string) $this->uuidVersion) : 'v4';
+
+        return match ($version) {
+            'ordered' => (string) Str::orderedUuid(),
+            'v7', '7' => method_exists(Str::class, 'uuid7') ? (string) Str::uuid7() : (string) Str::orderedUuid(),
+            default => (string) Str::uuid(),
+        };
+    }
+
+    protected function shouldGenerateUuidOnInstantiation(): bool
+    {
+        return property_exists($this, 'generateUuidOnInstantiation')
+            ? (bool) $this->generateUuidOnInstantiation
+            : true;
     }
 
     public function getIncrementing(): bool
